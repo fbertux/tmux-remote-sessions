@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# List and attach to the tmux sessions of your SSH hosts.
+
+set -u
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPTS_DIR="$(cd "$(dirname "$SELF")/../scripts" && pwd)"
+
+usage() {
+    cat << EOF
+Usage: tmux-remote <command> [args]
+
+Commands:
+  ls [host...]                List remote sessions (default: all hosts)
+  attach <name>               Attach to a session by its local name
+  attach <host> <session>     Attach to a session on a host
+  hosts                       Show the hosts that are queried
+  help                        Show this help
+
+Hosts come from the tmux option @remote-sessions-hosts or, when it is not
+set, from the Host entries in ~/.ssh/config.
+EOF
+}
+
+main() {
+    local cmd=${1:-help}
+    [[ $# -gt 0 ]] && shift
+
+    case $cmd in
+        ls | list) exec "$SCRIPTS_DIR/list.sh" "$@" ;;
+        a | at | attach) exec "$SCRIPTS_DIR/attach.sh" "$@" ;;
+        hosts)
+            # shellcheck source=scripts/helpers.sh
+            source "$SCRIPTS_DIR/helpers.sh"
+            get_hosts
+            ;;
+        -h | --help | help) usage ;;
+        *)
+            usage >&2
+            exit 1
+            ;;
+    esac
+}
+
+main "$@"
