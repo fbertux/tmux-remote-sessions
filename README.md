@@ -142,6 +142,10 @@ remote one.
 | `F12` | Open the local session list |
 | `prefix` + `d` | Detach from the remote tmux and close the local session |
 
+Pressing `F12` right after your prefix also works: the plugin cancels the
+prefix that is pending in the remote tmux, so your next key is not taken as a
+remote key binding.
+
 You can also close the local session from the session list: select it in
 `choose-tree` and press `x`. Only the SSH connection ends; the remote session
 keeps running.
@@ -202,6 +206,15 @@ command it runs. Use any tmux command, for example a plain session list:
 
 ```tmux
 set -g @remote-sessions-escape-command 'choose-tree -s'
+```
+
+Or open your own session picker in a popup. `run-shell` expands
+`#{client_name}`, so the picker knows which client to switch:
+
+```tmux
+set -g @remote-sessions-escape-command \
+    "run-shell -b \"tmux display-popup -c '#{client_name}' -E \
+\\\"my-session-picker '#{client_name}'\\\"\""
 ```
 
 ### `@remote-sessions-escape-global`
