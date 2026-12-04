@@ -25,8 +25,10 @@ while read -r prefix client; do
     [ \"\$prefix\" = 1 ] && tmux switch-client -c \"\$client\" -T root
 done; true"
 
+    # A failure must not be reported: run-shell would put the proxy pane in
+    # view mode, which takes the keys meant for the remote tmux.
     ssh "${SSH_CONTROL_OPTS[@]}" "${SSH_PROBE_OPTS[@]}" "$host" "$remote_cmd" \
-        < /dev/null > /dev/null 2>&1
+        < /dev/null > /dev/null 2>&1 || true
 }
 
 main "$@"
