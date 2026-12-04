@@ -146,6 +146,11 @@ Pressing `F12` right after your prefix also works: the plugin cancels the
 prefix that is pending in the remote tmux, so your next key is not taken as a
 remote key binding.
 
+To keep some of your local key bindings, list them in
+[`@remote-sessions-local-keys`](#remote-sessions-local-keys). Your prefix
+followed by one of these keys then runs your local binding, for example to go
+back to the previous local session.
+
 You can also close the local session from the session list: select it in
 `choose-tree` and press `x`. Only the SSH connection ends; the remote session
 keeps running.
@@ -181,6 +186,7 @@ Set these in `~/.tmux.conf` before the plugin is loaded.
 | `@remote-sessions-escape-key` | `F12` |
 | `@remote-sessions-escape-command` | `choose-tree -sOname` |
 | `@remote-sessions-escape-global` | `on` |
+| `@remote-sessions-local-keys` | none |
 | `@remote-sessions-separator` | `_` |
 
 ### `@remote-sessions-hosts`
@@ -223,6 +229,25 @@ When `on`, the escape key also works in local sessions. Set it to `off` to
 bind the key only inside remote sessions, so local programs still receive
 it.
 
+### `@remote-sessions-local-keys`
+
+A space-separated list of keys that, after your prefix, run your local
+binding instead of the remote one:
+
+```tmux
+set -g @remote-sessions-local-keys 'b o'
+```
+
+With this, `prefix` + `b` in a remote session runs your local `prefix` + `b`
+binding, for example `switch-client -l` to go back to the previous session.
+Every other key after the prefix still goes to the remote tmux.
+
+The prefix is sent to the remote tmux right away, so its status bar shows the
+pending prefix. When you press a local key, the plugin cancels that prefix
+and replays the key in your local `prefix` table, so your current binding is
+used even if you change it after the plugin is loaded. This option needs
+tmux 3.4 or later.
+
 ### `@remote-sessions-separator`
 
 The text between the host and the session in local names. tmux replaces `:`
@@ -257,8 +282,10 @@ where `fzf` works, or restart the tmux server after installing it.
 ### Keys do not reach the remote tmux
 
 Another plugin may bind the same key in the root table. Proxy sessions use
-their own `remote-sessions` key table, so only the escape key is handled
-locally; check `tmux list-keys -T remote-sessions`.
+their own `remote-sessions` key table, so only the escape key and the keys in
+`@remote-sessions-local-keys` are handled locally; check
+`tmux list-keys -T remote-sessions` and
+`tmux list-keys -T remote-sessions-prefix`.
 
 ## License
 

@@ -4,6 +4,8 @@ HELPERS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck disable=SC2034
 REMOTE_SESSIONS_TABLE="remote-sessions"
+# shellcheck disable=SC2034
+REMOTE_SESSIONS_PREFIX_TABLE="remote-sessions-prefix"
 
 # Shared by the probes and the proxy panes, so one master connection per
 # host serves every session.
