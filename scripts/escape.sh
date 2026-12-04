@@ -27,6 +27,8 @@ done; true"
 
     # A failure must not be reported: run-shell would put the proxy pane in
     # view mode, which takes the keys meant for the remote tmux.
+    # remote_cmd is built and quoted locally on purpose.
+    # shellcheck disable=SC2029
     ssh "${SSH_CONTROL_OPTS[@]}" "${SSH_PROBE_OPTS[@]}" "$host" "$remote_cmd" \
         < /dev/null > /dev/null 2>&1 || true
 }
